@@ -13,19 +13,26 @@ source:
   sha256: e113c721aaba673226d0806076a12ec82c07562c2954479443047d4264172514
 
 build:
-  number: 1
+  number: 2
 
 requirements:
   build:
-    - if: unix
+    - if: unix or arm64
       then:
         - ${{ compiler('c') }}
         - ${{ stdlib('c') }}
+    - if: unix
+      then:
         - make
-    - if: win
+    - if: not unix and not arm64
       then:
         - ${{ compiler('m2w64_c') }}
         - ${{ stdlib('m2w64_c') }}
+    - if: not unix and arm64
+      then:
+        - zig_impl_win-arm64 0.17.1.* *_4
+    - if: not unix
+      then:
         - m2-base
         - m2-diffutils
         - m2-make
