@@ -6,3 +6,7 @@ c_compiler_version:
   - if: not unix and arm64
     then:
       - "0.17.1"
+github_actions_labels:
+  - if: linux and riscv64
+    then:
+      - "ubuntu-latest"
