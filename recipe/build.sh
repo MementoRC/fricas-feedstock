@@ -96,7 +96,29 @@ Remove-Item Env:\FRICAS -ErrorAction SilentlyContinue
 EOF
 else
   # On Unix, use --enable-lisp-core to avoid macOS codesign issues.
+  if [[ ${target_platform} == linux-riscv64 ]]; then
+    echo "=== riscv64 host probe ==="
+    uname -m || true
+    nproc || true
+    grep -E '^(MemTotal|MemAvailable):' /proc/meminfo || true
+    ls /proc/sys/fs/binfmt_misc 2>/dev/null || true
+    echo "=== end riscv64 host probe ==="
+  fi
+
   ./configure --prefix="$PREFIX" --with-lisp=sbcl --enable-lisp-core
+
+  if [[ ${target_platform} == linux-riscv64 ]]; then
+    # Lower the sbcl heap on riscv64 (configure sets 4096).
+    heap_files=$(grep -rlF --exclude-dir=.git -- '--dynamic-space-size 4096' . || true)
+    if [[ -n ${heap_files} ]]; then
+      echo "dynamic-space-size 4096 found in:"
+      echo "${heap_files}"
+      echo "${heap_files}" | xargs sed -i 's/--dynamic-space-size 4096/--dynamic-space-size 2048/g'
+    else
+      echo "note: no files with --dynamic-space-size 4096 found"
+    fi
+  fi
+
   make
   make install
 fi
