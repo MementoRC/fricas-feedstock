@@ -109,6 +109,6 @@ else
 
   ./configure --prefix="$PREFIX" --with-lisp="${LISP_BIN}" --enable-lisp-core
 
-  make
+  make -j"${CPU_COUNT:-1}"
   make install
 fi
