@@ -2,6 +2,12 @@
 
 set -ex
 
+if [[ ${target_platform:-} == win-* && -z "${FRICAS_MSYS_LOGIN:-}" ]]; then
+  # Reproduce the MSYS2 login environment that the build previously ran under.
+  export MSYSTEM=UCRT64 MSYS2_PATH_TYPE=inherit CHERE_INVOKING=1 FRICAS_MSYS_LOGIN=1
+  exec bash -l "${BASH_SOURCE[0]}" "$@"
+fi
+
 # SBCL-generated lisp executables reference libzstd via @rpath and is used in the build process; ensure it's findable
 export DYLD_FALLBACK_LIBRARY_PATH="$PREFIX/lib${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}"
 export LD_LIBRARY_PATH="$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
@@ -12,7 +18,6 @@ if [[ $target_platform == win-* ]]; then
   export SRC_DIR="${SRC_DIR//\\//}" RECIPE_DIR="${RECIPE_DIR//\\//}"
   [[ -n "${CONDA_PREFIX:-}" ]] && export CONDA_PREFIX="${CONDA_PREFIX//\\//}"
   [[ -n "${ZIG_CC:-}" ]] && export ZIG_CC="${ZIG_CC//\\//}"
-  export MSYSTEM="${MSYSTEM:-UCRT64}"
   export PREFIX="${PREFIX}/Library"
 
   if [[ $target_platform == win-arm64 ]]; then
