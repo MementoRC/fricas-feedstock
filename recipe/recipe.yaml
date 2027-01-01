@@ -102,10 +102,10 @@ about:
     FriCAS is an advanced computer algebra system. Its capabilities range from
     calculus (integration and differentiation) to abstract algebra. It can plot
     functions and has integrated help system.
-  license: BSD-3-Clause
+  license: BSD-3-Clause AND BSD-2-Clause AND MIT
   license_file:
     - LICENSE.txt
-    - SBCL-COPYING.txt
+    - SBCL-COPYING
   homepage: https://fricas.org
   repository: https://groups.google.com/g/fricas-devel
   documentation: https://fricas.org/index0.html
@@ -114,3 +114,4 @@ extra:
   recipe-maintainers:
     - mantepse
     - saraedum
+    - MementoRC

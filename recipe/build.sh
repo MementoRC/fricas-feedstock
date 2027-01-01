@@ -12,12 +12,23 @@ fi
 export DYLD_FALLBACK_LIBRARY_PATH="$PREFIX/lib${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}"
 export LD_LIBRARY_PATH="$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
+# sbcl installs share/doc/sbcl/COPYING at the prefix root (also on Windows)
+copy_sbcl_license() {
+  local src="${PREFIX}/share/doc/sbcl/COPYING"
+  if [[ ! -f $src ]]; then
+    echo "ERROR: sbcl license file not found: $src" >&2
+    exit 1
+  fi
+  cp "$src" "${SRC_DIR}/SBCL-COPYING"
+}
+
 if [[ $target_platform == win-* ]]; then
   # rattler-build may pass backslash paths; MSYS2 bash needs forward slashes
   export PREFIX="${PREFIX//\\//}" BUILD_PREFIX="${BUILD_PREFIX//\\//}"
   export SRC_DIR="${SRC_DIR//\\//}" RECIPE_DIR="${RECIPE_DIR//\\//}"
   [[ -n "${CONDA_PREFIX:-}" ]] && export CONDA_PREFIX="${CONDA_PREFIX//\\//}"
   [[ -n "${ZIG_CC:-}" ]] && export ZIG_CC="${ZIG_CC//\\//}"
+  copy_sbcl_license
   export PREFIX="${PREFIX}/Library"
 
   if [[ $target_platform == win-arm64 ]]; then
@@ -103,6 +114,7 @@ EOF
 Remove-Item Env:\FRICAS -ErrorAction SilentlyContinue
 EOF
 else
+  copy_sbcl_license
   # On Unix, use --enable-lisp-core to avoid macOS codesign issues.
   LISP_BIN=sbcl
   if [[ ( ${target_platform} == linux-riscv64 || ${target_platform} == linux-ppc64le ) && "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" ]]; then
