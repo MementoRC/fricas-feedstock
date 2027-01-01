@@ -33,7 +33,7 @@ requirements:
     - if: not unix and arm64
       then:
         - zig_impl_win-arm64 0.17.1.* *_4
-    - if: riscv64
+    - if: riscv64 or ppc64le
       then:
         - qemu-execve-${{ target_platform | replace("linux-", "") }}
     - if: not unix
@@ -48,6 +48,11 @@ requirements:
     - if: unix
       then:
         - sbcl
+  ignore_run_exports:
+    from_package:
+      - if: not unix
+        then:
+          - sbcl
 
 tests:
   - script:

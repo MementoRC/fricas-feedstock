@@ -97,9 +97,9 @@ EOF
 else
   # On Unix, use --enable-lisp-core to avoid macOS codesign issues.
   LISP_BIN=sbcl
-  if [[ ${target_platform} == linux-riscv64 && "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" ]]; then
-    # Cross build: run the target sbcl and saved images through qemu.
-    export FRICAS_RUN_LAUNCHER="${BUILD_PREFIX}/bin/qemu-execve-riscv64"
+  if [[ ( ${target_platform} == linux-riscv64 || ${target_platform} == linux-ppc64le ) && "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" ]]; then
+    # Cross build (riscv64, ppc64le): run the target sbcl and saved images through qemu.
+    export FRICAS_RUN_LAUNCHER="${BUILD_PREFIX}/bin/qemu-execve-${target_platform#linux-}"
     if [[ ! -x "${FRICAS_RUN_LAUNCHER}" ]]; then
       echo "ERROR: qemu-execve launcher not found: ${FRICAS_RUN_LAUNCHER}" >&2
       exit 1
