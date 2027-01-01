@@ -7,10 +7,14 @@ export DYLD_FALLBACK_LIBRARY_PATH="$PREFIX/lib${DYLD_FALLBACK_LIBRARY_PATH:+:$DY
 export LD_LIBRARY_PATH="$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 if [[ $target_platform == win-* ]]; then
-  export PREFIX=${PREFIX}/Library
-fi
+  # rattler-build may pass backslash paths; MSYS2 bash needs forward slashes
+  export PREFIX="${PREFIX//\\//}" BUILD_PREFIX="${BUILD_PREFIX//\\//}"
+  export SRC_DIR="${SRC_DIR//\\//}" RECIPE_DIR="${RECIPE_DIR//\\//}"
+  [[ -n "${CONDA_PREFIX:-}" ]] && export CONDA_PREFIX="${CONDA_PREFIX//\\//}"
+  [[ -n "${ZIG_CC:-}" ]] && export ZIG_CC="${ZIG_CC//\\//}"
+  export MSYSTEM="${MSYSTEM:-UCRT64}"
+  export PREFIX="${PREFIX}/Library"
 
-if [[ $target_platform == win-* ]]; then
   if [[ $target_platform == win-arm64 ]]; then
     # zig toolchain: CC from the vs stdlib is cl.exe and no AR/RANLIB are set.
     if [[ -z ${ZIG_CC:-} ]]; then
@@ -41,7 +45,6 @@ if [[ $target_platform == win-* ]]; then
       RANLIB=ranlib
     fi
     export AR RANLIB
-    echo "win-arm64 toolchain: CC=$CC AR=$AR RANLIB=$RANLIB"
   fi
 
   # On Windows, build a standalone FRICASsys.exe (no --enable-lisp-core)
