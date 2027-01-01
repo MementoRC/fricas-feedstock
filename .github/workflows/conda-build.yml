@@ -68,7 +68,7 @@ jobs:
             os: ubuntu
             pagefile_size: 8
             resize_partitions: False
-            runs_on: ['ubuntu-24.04-riscv']
+            runs_on: ['ubuntu-latest']
             tools_install_dir: ~/miniforge3
           - CONFIG: win_64_
             CF_BUILD_PLATFORM: win-64
